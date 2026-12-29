@@ -195,6 +195,28 @@ python3 parcheador/parcheador.py verify mi_watch_limpio.bin
 `--enable` revierte los parches (vuelve a los bytes originales). `build` es
 idempotente: si la imagen ya está en el estado pedido, la copia tal cual.
 
+## Verificación rápida
+
+Confirma que el parche se aplicó de verdad antes de flashear:
+
+```bash
+# 1. Comprobación de toda la cadena (debe imprimir «Resultado: OK»)
+python3 parcheador/parcheador.py verify mi_watch_limpio.bin
+
+# 2. La imagen parcheada debe ser distinta de la oficial
+sha256sum JX402_w3pro_V1.0.1.77.bin mi_watch_limpio.bin
+cmp -s JX402_w3pro_V1.0.1.77.bin mi_watch_limpio.bin; echo "cmp exit: $?"   # 1 = distinta
+
+# 3. (opcional) la suite de tests stdlib
+python3 -m unittest discover -s tests
+```
+
+Si `verify` imprime `Resultado: FALLO ...` o sale con código distinto de 0, el
+parche no se aplicó bien: no flashees esa imagen. Tras flashear, el reloj debe
+seguir mostrando el firmware `1.0.1.77` (no `0.0.1.77`, la pantalla QR/actualización)
+y el aviso desactivado (p. ej. «Mis objetivos») ya no debe aparecer. Si algo va
+mal, vuelve a flashear la imagen oficial — ver [Riesgos y recuperación](#riesgos-y-recuperación).
+
 ## Configurador en vivo (ajustes BLE y horarios)
 
 ![Configurador](docs/screenshots/es/configurador.png)

@@ -193,6 +193,28 @@ python3 parcheador/parcheador.py verify my_watch_clean.bin
 `--enable` reverts patches (restores original bytes). `build` is idempotent: if
 the image is already in the requested state it is copied verbatim.
 
+## Quick verification
+
+Confirm the patch was really applied before flashing:
+
+```bash
+# 1. Full-chain check of the generated image (must print "Resultado: OK")
+python3 parcheador/parcheador.py verify my_watch_clean.bin
+
+# 2. The patched image must differ from the official one
+sha256sum JX402_w3pro_V1.0.1.77.bin my_watch_clean.bin
+cmp -s JX402_w3pro_V1.0.1.77.bin my_watch_clean.bin; echo "cmp exit: $?"   # 1 = different
+
+# 3. (optional) the stdlib test suite
+python3 -m unittest discover -s tests
+```
+
+If `verify` prints `Resultado: FALLO ...` or exits non-zero, the patch was not
+applied correctly — do not flash that image. After flashing, the watch must
+still show firmware `1.0.1.77` (not `0.0.1.77`, the QR/update screen) and the
+disabled alert (e.g. «My Goals») must no longer appear. If anything goes wrong,
+reflash the official image — see [Risks and recovery](#risks-and-recovery).
+
 ## Live configurator (BLE settings & schedules)
 
 ![Configurator](docs/screenshots/en/configurador.png)
